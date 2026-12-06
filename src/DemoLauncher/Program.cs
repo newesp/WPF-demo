@@ -70,6 +70,7 @@ internal static class Program
 
         Process? apiProc = null;
         Process? simProc = null;
+        using var job = new ChildProcessJob();
 
         try
         {
@@ -82,6 +83,7 @@ internal static class Program
                 UseShellExecute = false,
                 CreateNoWindow = true
             });
+            job.Assign(apiProc);
 
             await WaitForApiAsync($"{ApiUrl}/api/rooms/default", TimeSpan.FromSeconds(15));
 
@@ -92,6 +94,7 @@ internal static class Program
                 WorkingDirectory = Path.GetDirectoryName(simExe)!,
                 UseShellExecute = true
             });
+            job.Assign(simProc);
 
             await Task.Delay(800);
 
@@ -102,6 +105,7 @@ internal static class Program
                 WorkingDirectory = Path.GetDirectoryName(wpfExe)!,
                 UseShellExecute = true
             }) ?? throw new InvalidOperationException("無法啟動 WPF 主程式。");
+            job.Assign(wpfProc);
 
             await wpfProc.WaitForExitAsync();
         }

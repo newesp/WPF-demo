@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls.Primitives;
 using SmartRoomControl.Wpf.ViewModels;
 
@@ -6,11 +7,14 @@ namespace SmartRoomControl.Wpf;
 
 public partial class MainWindow : Window
 {
+    private bool _isDisposing;
+    private bool _isClosingCompleted;
+
     public MainWindow()
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
-        Closed += MainWindow_Closed;
+        Closing += MainWindow_Closing;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -21,11 +25,31 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void MainWindow_Closed(object? sender, EventArgs e)
+    private async void MainWindow_Closing(object? sender, CancelEventArgs e)
     {
-        if (DataContext is MainViewModel vm)
+        if (_isClosingCompleted)
         {
-            await vm.DisposeAsync();
+            return;
+        }
+
+        e.Cancel = true;
+        if (_isDisposing)
+        {
+            return;
+        }
+
+        _isDisposing = true;
+        try
+        {
+            if (DataContext is MainViewModel vm)
+            {
+                await Task.WhenAny(vm.DisposeAsync().AsTask(), Task.Delay(3000));
+            }
+        }
+        finally
+        {
+            _isClosingCompleted = true;
+            Close();
         }
     }
 

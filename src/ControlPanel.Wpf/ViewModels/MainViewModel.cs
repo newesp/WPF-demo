@@ -371,7 +371,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand]
     private void DismissAlert()
     {
-        _infoAutoHideCts?.Cancel();
+        ReplaceInfoAutoHideCts(null);
         AlertMessage = string.Empty;
         _alertSourceKey = null;
     }
@@ -465,7 +465,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void ShowAlert(string sourceKey, string message)
     {
-        _infoAutoHideCts?.Cancel();
+        ReplaceInfoAutoHideCts(null);
         _alertSourceKey = sourceKey;
         IsAlertError = true;
         AlertMessage = message;
@@ -475,14 +475,24 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void ShowInfo(string sourceKey, string message)
     {
-        _infoAutoHideCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        ReplaceInfoAutoHideCts(cts);
         _alertSourceKey = sourceKey;
         IsAlertError = false;
         AlertMessage = message;
 
-        var cts = new CancellationTokenSource();
-        _infoAutoHideCts = cts;
         _ = AutoDismissInfoAsync(cts);
+    }
+
+    private void ReplaceInfoAutoHideCts(CancellationTokenSource? next)
+    {
+        var previous = _infoAutoHideCts;
+        _infoAutoHideCts = next;
+        if (previous is not null)
+        {
+            try { previous.Cancel(); } catch { }
+            previous.Dispose();
+        }
     }
 
     private void ClearAlertForSource(string sourceKey)
@@ -558,9 +568,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _infoAutoHideCts?.Cancel();
-        _infoAutoHideCts?.Dispose();
+        ReplaceInfoAutoHideCts(null);
+        Audio.Dispose();
         await DisposeClientsAsync();
         await _logPipeline.DisposeAsync();
+        _apiClient.Dispose();
     }
 }

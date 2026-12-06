@@ -6,7 +6,7 @@ using SmartRoomControl.Shared.Protocol;
 
 namespace SmartRoomControl.Wpf.ViewModels;
 
-public sealed partial class AudioDspViewModel : ObservableObject
+public sealed partial class AudioDspViewModel : ObservableObject, IDisposable
 {
     private readonly Action<string, string> _notifyAlert;
     private readonly Action<string> _clearAlertForSource;
@@ -128,7 +128,7 @@ public sealed partial class AudioDspViewModel : ObservableObject
     public async Task EndDragAsync()
     {
         _isDragging = false;
-        _throttleCts?.Cancel();
+        ReplaceThrottleCts(null);
         await SendVolumeCommandAsync(SliderValue, snapOnFailure: true);
     }
 
@@ -144,9 +144,8 @@ public sealed partial class AudioDspViewModel : ObservableObject
             return;
         }
 
-        _throttleCts?.Cancel();
         var cts = new CancellationTokenSource();
-        _throttleCts = cts;
+        ReplaceThrottleCts(cts);
         var delayMs = Math.Max(10, 150 - (int)elapsed);
 
         try
@@ -162,6 +161,22 @@ public sealed partial class AudioDspViewModel : ObservableObject
         {
             // Superseded by newer slider change or drag completion.
         }
+    }
+
+    private void ReplaceThrottleCts(CancellationTokenSource? next)
+    {
+        var previous = _throttleCts;
+        _throttleCts = next;
+        if (previous is not null)
+        {
+            try { previous.Cancel(); } catch { }
+            previous.Dispose();
+        }
+    }
+
+    public void Dispose()
+    {
+        ReplaceThrottleCts(null);
     }
 
     private async Task<bool> SendVolumeCommandAsync(int targetVolume, bool snapOnFailure)

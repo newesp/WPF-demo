@@ -12,7 +12,7 @@ public sealed class RoomApiException(string message, HttpStatusCode? statusCode 
     public HttpStatusCode? StatusCode { get; } = statusCode;
 }
 
-public sealed class RoomApiClient
+public sealed class RoomApiClient : IDisposable
 {
     private readonly HttpClient _http;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -117,4 +117,6 @@ public sealed class RoomApiClient
 
         return null;
     }
+
+    public void Dispose() => _http.Dispose();
 }
