@@ -1,0 +1,18 @@
+# Build outputs & packages
+bin/
+obj/
+dist/
+*.zip
+*.exe
+!**/Properties/**
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# IDE / User-specific files
+.vs/
+*.user
+*.suo
+.vscode/

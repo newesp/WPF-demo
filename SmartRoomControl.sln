@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{60A2FC1F-535A-455F-B595-4CEC10184531}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartRoomControl.Shared", "src\Shared\SmartRoomControl.Shared.csproj", "{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartRoomControl.Api", "src\Api\SmartRoomControl.Api.csproj", "{55A73FA3-32EE-4472-B61A-5131C0379DE2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartRoomControl.DeviceSimulator", "src\DeviceSimulator\SmartRoomControl.DeviceSimulator.csproj", "{DC6244E9-22FB-4C23-9D21-7799A1AD801E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartRoomControl.Wpf", "src\ControlPanel.Wpf\SmartRoomControl.Wpf.csproj", "{24E7EB90-D990-4C9B-9E93-F22A3F89C467}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B55CEB9A-EA14-4C9E-844F-C7F3397E9D58}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartRoomControl.Tests", "tests\SmartRoomControl.Tests\SmartRoomControl.Tests.csproj", "{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StartSmartRoomDemo", "src\DemoLauncher\StartSmartRoomDemo.csproj", "{B54B8045-943A-4395-900E-0C5E05BFAD6D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55A73FA3-32EE-4472-B61A-5131C0379DE2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55A73FA3-32EE-4472-B61A-5131C0379DE2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55A73FA3-32EE-4472-B61A-5131C0379DE2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55A73FA3-32EE-4472-B61A-5131C0379DE2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC6244E9-22FB-4C23-9D21-7799A1AD801E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC6244E9-22FB-4C23-9D21-7799A1AD801E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC6244E9-22FB-4C23-9D21-7799A1AD801E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC6244E9-22FB-4C23-9D21-7799A1AD801E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{24E7EB90-D990-4C9B-9E93-F22A3F89C467}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{24E7EB90-D990-4C9B-9E93-F22A3F89C467}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24E7EB90-D990-4C9B-9E93-F22A3F89C467}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{24E7EB90-D990-4C9B-9E93-F22A3F89C467}.Release|Any CPU.Build.0 = Release|Any CPU
+		{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B54B8045-943A-4395-900E-0C5E05BFAD6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B54B8045-943A-4395-900E-0C5E05BFAD6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B54B8045-943A-4395-900E-0C5E05BFAD6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B54B8045-943A-4395-900E-0C5E05BFAD6D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7C63EF42-8F55-4FDA-A964-E7CBA61E88BE} = {60A2FC1F-535A-455F-B595-4CEC10184531}
+		{55A73FA3-32EE-4472-B61A-5131C0379DE2} = {60A2FC1F-535A-455F-B595-4CEC10184531}
+		{DC6244E9-22FB-4C23-9D21-7799A1AD801E} = {60A2FC1F-535A-455F-B595-4CEC10184531}
+		{24E7EB90-D990-4C9B-9E93-F22A3F89C467} = {60A2FC1F-535A-455F-B595-4CEC10184531}
+		{343426EE-B19B-4F06-8F54-3BEA6A2C2A1F} = {B55CEB9A-EA14-4C9E-844F-C7F3397E9D58}
+		{B54B8045-943A-4395-900E-0C5E05BFAD6D} = {60A2FC1F-535A-455F-B595-4CEC10184531}
+	EndGlobalSection
+EndGlobal

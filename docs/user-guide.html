@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧會議室環控系統 — 新手使用說明</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft JhengHei UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 100%);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    p { margin: 8px 0; color: #e2e8f0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .mini-card {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .mini-card span {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.amber { background: var(--amber); }
+    .dot.red { background: var(--red); }
+
+    .tech-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+      letter-spacing: 0.3px;
+    }
+
+    .tech-socket {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .tech-api {
+      background: rgba(168, 85, 247, 0.18);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .tech-db {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    ol.steps {
+      padding-left: 20px;
+      margin: 10px 0 0;
+    }
+
+    ol.steps li {
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--cyan);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .tip {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 4px solid var(--cyan);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .faq-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">SMART ROOM AV CONTROL — 新手使用指南</div>
+      <h1>智慧會議室環控系統是做什麼的？</h1>
+      <p>
+        想像你走進一間大型企業會議室：裡面有<strong>投影機、電視牆、多台筆電與攝影機訊號線、以及音響麥克風</strong>。
+        這個程式就是牆上的<strong>「觸控中控面板」</strong>，讓你不用拿五支遙控器，只要在一個畫面上點一下，就能控制整間會議室的所有設備。
+      </p>
+    </header>
+
+    <section>
+      <h2>1. 為什麼這個程式特別？（三合一運作原理）</h2>
+      <p>當你啟動程式時，背後其實有三個角色在合作：</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <strong>🖥️ 觸控控制面板（你眼前的主畫面）</strong>
+          <span>WPF 桌面介面，負責讓你點按鈕控制設備、看溫度與即時連線燈號。</span>
+        </div>
+        <div class="mini-card">
+          <strong>🔌 設備模擬器（黑色命令視窗）<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          <span>透過 4 條獨立 TCP Socket（Port <code>5001–5004</code>）假裝是真實投影機、電視牆、訊號矩陣與音響主機，收到指令後回覆 <code>OK</code> 或主動推播溫度。</span>
+        </div>
+        <div class="mini-card">
+          <strong>🗄️ 房間設定後端 <span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></strong>
+          <span>透過 REST Web API（<code>http://localhost:5100</code>）與 SQLite 資料庫記住這間會議室有哪些設備、IP/Port，以及你存下來的「自訂情境」，關掉重開也不會不見。</span>
+        </div>
+      </div>
+      <div class="tip">
+        <strong>小亮點：</strong>跟一般按鈕不同，這裡按下開關後會透過 <span class="tech-tag tech-socket">TCP Socket</span> <strong>等設備真的回覆「OK」</strong>才亮綠燈，避免「畫面顯示開機了、但投影機其實沒開」的尷尬狀況。
+      </div>
+    </section>
+
+    <section>
+      <h2>技術對應總覽：哪裡用到 Socket / Web API / SQLite？</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>功能 / 操作</th>
+            <th>使用的技術</th>
+            <th>背後發生了什麼事</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>剛開啟程式載入會議室設定與情境列表</td>
+            <td><span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></td>
+            <td>WPF 呼叫 <code>GET /api/rooms/default</code>，後端從 SQLite 讀取設備 IP/Port 與所有情境回傳。</td>
+          </tr>
+          <tr>
+            <td>開關投影機／電視牆、切換訊號矩陣、調音量、靜音</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span></td>
+            <td>WPF 直接透過對應設備的 TCP 連線送出文字指令（如 <code>PWR ON</code>、<code>ROUTE IN2 OUT1</code>、<code>VOL 65</code>），等待設備回傳 <code>OK</code> ACK。</td>
+          </tr>
+          <tr>
+            <td>設備溫度即時更新 &amp; 過熱主動警示</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span></td>
+            <td>模擬器每 5 秒（或輸入 <code>overheat</code> 時）透過全雙工 TCP 主動推播 <code>EVT TEMP=...</code>，畫面即時更新。</td>
+          </tr>
+          <tr>
+            <td>斷線偵測與 3 秒自動重連</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span></td>
+            <td>背景 TCP 讀取迴圈偵測到斷線後標示 <code>OFFLINE</code>，每 3 秒自動重連並發送 <code>STATUS?</code> 重新同步。</td>
+          </tr>
+          <tr>
+            <td>新增「自訂情境」或刪除自訂情境</td>
+            <td><span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></td>
+            <td>WPF 呼叫 <code>POST</code> / <code>DELETE /api/rooms/default/scenarios</code>，將情境腳本永久寫入或移出 SQLite 資料庫。</td>
+          </tr>
+          <tr>
+            <td>點擊執行「一鍵情境」（如視訊會議）</td>
+            <td><span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-socket">TCP Socket</span></td>
+            <td>讀取自 Web API 的腳本步驟，依序透過 TCP Socket 下發給各台設備並收集每台 ACK 結果。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. 畫面四個區塊怎麼看？</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <strong>① 頂部狀態列 <span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-socket">TCP Socket</span></strong>
+          <span>顯示會議室名稱、Web API 連線燈號，以及 4 台設備透過 TCP Socket 回報的即時連線狀態與溫度（超過 70°C 會變紅警示）。</span>
+        </div>
+        <div class="mini-card">
+          <strong>② 左側：一鍵情境腳本 <span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></strong>
+          <span>情境清單從 Web API + SQLite 載入（內建「簡報模式」、「視訊會議」、「全部關閉」）。點一下會透過 TCP Socket 依序控制多台設備；也可將目前狀態存回 SQLite。</span>
+        </div>
+        <div class="mini-card">
+          <strong>③ 中央：電源、畫面切換與音量 <span class="tech-tag tech-socket">TCP Socket</span></strong>
+          <span>所有手動控制皆透過各設備專屬 TCP Socket 傳送指令：左邊開關投影機／電視牆；右邊 3×2 格子切換訊號矩陣；下方控制音量與麥克風靜音。</span>
+        </div>
+        <div class="mini-card">
+          <strong>④ 底部：即時通訊紀錄（可收合）<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          <span>像翻譯機一樣即時顯示每一筆透過 TCP Socket 送出的指令（<code>TX</code>）與設備回傳的回應（<code>RX</code>）及耗時（ms）。</span>
+        </div>
+      </div>
+
+      <h3>燈號顏色代表什麼？</h3>
+      <div class="status-list">
+        <span class="pill"><span class="dot green"></span><strong>綠色 ONLINE</strong>：設備正常連線、狀態已同步</span>
+        <span class="pill"><span class="dot amber"></span><strong>黃色 PENDING / SYNCING</strong>：指令送出，正在等設備回覆確認</span>
+        <span class="pill"><span class="dot red"></span><strong>紅色 OFFLINE / 過熱</strong>：設備斷線無法操作，或溫度過高警示</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 新手 3 分鐘操作步驟</h2>
+      <ol class="steps">
+        <li>
+          <strong>一鍵進入會議：<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          點擊左側的 <strong>「視訊會議」</strong>，系統會透過 TCP Socket 依序發送指令，讓投影機與電視牆開機、筆電 1 切到投影機、攝影機切到電視牆、音量調成 65%。
+        </li>
+        <li>
+          <strong>切換投影畫面：<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          在中間的「訊號矩陣切換」區域，點一下 <code>IN2 → 投影機</code>（透過 Port <code>5003</code> 送出 <code>ROUTE IN2 OUT1</code>），投影機畫面就會改顯示「筆電 2 (HDMI2)」，按鈕亮起藍色代表已收到設備 ACK 生效中。
+        </li>
+        <li>
+          <strong>調整音量與靜音：<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          拖動下方的音量滑桿（透過 Port <code>5004</code> 送出 <code>VOL</code> 指令），旁邊會即時顯示「已確認音量」；點擊右側大按鈕可一鍵開啟／解除麥克風靜音（靜音時會變紅色提醒）。
+        </li>
+        <li>
+          <strong>儲存自己的常用模式：<span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></strong>
+          把開關、畫面與音量調成你喜歡的樣子後，點擊左下角 <strong>「+ 儲存目前狀態為情境」</strong>，輸入名稱（例如：<code>晨會模式</code>）按儲存，系統會呼叫 Web API 寫入 SQLite 資料庫，重開程式也還在！不需要時點卡片上的「刪除」即可（內建三組不可刪除）。
+        </li>
+        <li>
+          <strong>會議結束：<span class="tech-tag tech-socket">TCP Socket</span></strong>
+          點擊左側 <strong>「全部關閉」</strong>，透過 TCP Socket 一鍵關閉所有顯示設備並將麥克風靜音。
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>4. 進階體驗：用黑色模擬器視窗測試「故障狀況」</h2>
+      <p>想看看如果現場設備突然卡住、過熱或拔掉網路線會發生什麼事嗎？切到黑色的 <code>DeviceSimulator</code> 視窗，輸入以下指令按 Enter 試試看：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>輸入指令</th>
+            <th>模擬情境</th>
+            <th>你在中控面板上會看到什麼</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>delay proj 800</code></td>
+            <td>投影機反應變慢（0.8 秒）</td>
+            <td>按開關時會先變<strong>黃色等待 ACK</strong>，0.8 秒後才變綠。</td>
+          </tr>
+          <tr>
+            <td><code>delay proj 3000</code></td>
+            <td>投影機卡死逾時（超過 2 秒）</td>
+            <td>等待 2 秒後跳出<strong>逾時警示</strong>，開關維持原狀不造假。（輸入 <code>delay proj 0</code> 復原）</td>
+          </tr>
+          <tr>
+            <td><code>overheat proj</code></td>
+            <td>投影機燈泡過熱（80°C）</td>
+            <td>即使沒按任何按鈕，頂部 <strong>PROJ 溫度立刻變紅警示</strong>。（輸入 <code>cool proj</code> 復原）</td>
+          </tr>
+          <tr>
+            <td><code>drop wall</code></td>
+            <td>電視牆突然斷線</td>
+            <td>電視牆卡片立刻顯示 <strong>OFFLINE 並鎖定按鈕</strong>，其他設備仍可正常操作。</td>
+          </tr>
+          <tr>
+            <td><code>up wall</code></td>
+            <td>電視牆重新接上電源／網路</td>
+            <td>約 3 秒內<strong>自動重連</strong>並同步最新狀態，無須重開程式。</td>
+          </tr>
+          <tr>
+            <td><code>err audio</code></td>
+            <td>音響主機忙碌拒收指令</td>
+            <td>拖動音量滑桿後收到失敗回應，滑桿會<strong>自動彈回原本音量</strong>並跳錯誤提示。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>5. 常見問題 Q&amp;A</h2>
+      <div class="faq-item">
+        <strong>Q：為什麼我點了「儲存目前狀態為情境」卻跳出提示不讓我存？</strong>
+        <p>為了避免把「斷線」或「還在同步中」的錯誤狀態存進資料庫，系統要求四台設備都必須是綠燈（ONLINE）才能儲存快照。</p>
+      </div>
+      <div class="faq-item">
+        <strong>Q：內建的「簡報模式」、「視訊會議」、「全部關閉」可以刪掉嗎？</strong>
+        <p>不行，這三組是系統保護的預設情境；只有你自己新增的自訂情境右邊會出現紅色「刪除」按鈕。</p>
+      </div>
+      <div class="faq-item">
+        <strong>Q：關閉主視窗後需要手動關掉黑色視窗嗎？</strong>
+        <p>如果你是用 <code>StartSmartRoomDemo.exe</code> 一鍵開啟的，直接關閉主控制視窗時，系統會自動幫你把背景的後端與模擬器一起安全關閉。</p>
+      </div>
+    </section>
+
+    <footer>
+      SmartRoom AV Control System — WPF + TCP Socket + ASP.NET Core Web API Demo
+    </footer>
+  </div>
+</body>
+</html>
