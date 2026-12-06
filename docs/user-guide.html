@@ -174,6 +174,12 @@
       border: 1px solid rgba(34, 197, 94, 0.45);
     }
 
+    .tech-thread {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
     ol.steps {
       padding-left: 20px;
       margin: 10px 0 0;
@@ -297,13 +303,13 @@
           </tr>
           <tr>
             <td>設備溫度即時更新 &amp; 過熱主動警示</td>
-            <td><span class="tech-tag tech-socket">TCP Socket</span></td>
-            <td>模擬器每 5 秒（或輸入 <code>overheat</code> 時）透過全雙工 TCP 主動推播 <code>EVT TEMP=...</code>，畫面即時更新。</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span><span class="tech-tag tech-thread">多執行緒</span></td>
+            <td>4 條背景非同步讀取迴圈獨立監聽各自的 Socket，模擬器推播 <code>EVT TEMP=...</code> 時不需等待畫面操作即可即時更新。</td>
           </tr>
           <tr>
             <td>斷線偵測與 3 秒自動重連</td>
-            <td><span class="tech-tag tech-socket">TCP Socket</span></td>
-            <td>背景 TCP 讀取迴圈偵測到斷線後標示 <code>OFFLINE</code>，每 3 秒自動重連並發送 <code>STATUS?</code> 重新同步。</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span><span class="tech-tag tech-thread">多執行緒</span></td>
+            <td>每台設備的背景連線任務各自偵測斷線並每 3 秒自動重連，單台斷線完全不影響其他 3 台設備的正常操作。</td>
           </tr>
           <tr>
             <td>新增「自訂情境」或刪除自訂情境</td>
@@ -312,11 +318,38 @@
           </tr>
           <tr>
             <td>點擊執行「一鍵情境」（如視訊會議）</td>
-            <td><span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-socket">TCP Socket</span></td>
-            <td>讀取自 Web API 的腳本步驟，依序透過 TCP Socket 下發給各台設備並收集每台 ACK 結果。</td>
+            <td><span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-socket">TCP Socket</span><span class="tech-tag tech-thread">多執行緒</span></td>
+            <td>讀取自 Web API 的腳本步驟，透過 <code>Task.WhenAll</code> 跨設備並行派發（同設備內仍嚴格保序），就算投影機卡住也不會拖慢電視牆與音響。</td>
+          </tr>
+          <tr>
+            <td>底部即時通訊紀錄（Live Protocol Log）</td>
+            <td><span class="tech-tag tech-socket">TCP Socket</span><span class="tech-tag tech-thread">多執行緒</span></td>
+            <td>透過 <code>Channel&lt;T&gt;</code> 生產者-消費者管線集中吸收各背景執行緒的封包，每 50ms 批次切回 UI 執行緒顯示，避免畫面卡頓。</td>
           </tr>
         </tbody>
       </table>
+    </section>
+
+    <section>
+      <h2>為什麼操作不會卡住？（多執行緒併發架構）</h2>
+      <p>如果所有設備都在同一個執行緒排隊，只要投影機當機卡住 2 秒，整個畫面就會凍結。這個專案在底層使用了三個現代 .NET 8 併發設計：</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <strong>1. 四條獨立背景連線任務 <span class="tech-tag tech-thread">Task</span></strong>
+          <span>投影機、電視牆、矩陣、音響各自擁有獨立的 <code>TcpDeviceClient</code> 背景迴圈與 <code>SemaphoreSlim</code>，互不干擾也不會卡住滑鼠點擊。</span>
+        </div>
+        <div class="mini-card">
+          <strong>2. 跨設備並行、同設備保序 <span class="tech-tag tech-thread">Task.WhenAll</span></strong>
+          <span>執行「視訊會議」時，4 台設備同時出發；但同一台設備（例如先調音量再解除靜音）會嚴格照順序執行。</span>
+        </div>
+        <div class="mini-card">
+          <strong>3. 管線批次寫入日誌 <span class="tech-tag tech-thread">Channel&lt;T&gt;</span></strong>
+          <span>背景 Socket 執行緒把 <code>TX/RX</code> 丟進有界通道（<code>DropOldest</code>），由單一消費者每 50ms 批次更新 WPF 畫面，大量封包也不閃退或掉幀。</span>
+        </div>
+      </div>
+      <div class="tip">
+        <strong>親自驗證多執行緒效果：</strong>在模擬器輸入 <code>delay proj 3000</code> 後，回到面板點選「<strong>視訊會議</strong>」，你會看到電視牆、矩陣與音響在幾毫秒內立刻亮綠燈就位，只有投影機獨立倒數 2 秒後報逾時！
+      </div>
     </section>
 
     <section>
@@ -328,7 +361,7 @@
         </div>
         <div class="mini-card">
           <strong>② 左側：一鍵情境腳本 <span class="tech-tag tech-api">Web API</span><span class="tech-tag tech-db">SQLite</span></strong>
-          <span>情境清單從 Web API + SQLite 載入（內建「簡報模式」、「視訊會議」、「全部關閉」）。點一下會透過 TCP Socket 依序控制多台設備；也可將目前狀態存回 SQLite。</span>
+          <span>情境清單從 Web API + SQLite 載入（內建「簡報模式」、「視訊會議」、「全部關閉」）。點一下會透過 TCP Socket 跨設備並行控制多台設備；也可將目前狀態存回 SQLite。</span>
         </div>
         <div class="mini-card">
           <strong>③ 中央：電源、畫面切換與音量 <span class="tech-tag tech-socket">TCP Socket</span></strong>
@@ -336,7 +369,7 @@
         </div>
         <div class="mini-card">
           <strong>④ 底部：即時通訊紀錄（可收合）<span class="tech-tag tech-socket">TCP Socket</span></strong>
-          <span>像翻譯機一樣即時顯示每一筆透過 TCP Socket 送出的指令（<code>TX</code>）與設備回傳的回應（<code>RX</code>）及耗時（ms）。</span>
+          <span>透過 <code>Channel&lt;T&gt;</code> 生產者-消費者管線批次彙整並即時顯示每筆 TCP Socket 指令（<code>TX</code>）、設備回應（<code>RX</code>）與耗時（ms）。</span>
         </div>
       </div>
 

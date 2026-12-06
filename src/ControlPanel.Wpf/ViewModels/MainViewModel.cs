@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SmartRoomControl.Shared.Concurrency;
 using SmartRoomControl.Shared.Dtos;
 using SmartRoomControl.Shared.Models;
 using SmartRoomControl.Shared.Networking;
@@ -18,6 +19,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly RoomApiClient _apiClient = new();
     private readonly Dictionary<string, TcpDeviceClient> _clients = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _disconnectedDevices = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ProtocolLogPipeline _logPipeline;
     private string _roomId = "default";
     private string? _alertSourceKey;
     private CancellationTokenSource? _infoAutoHideCts;
@@ -28,6 +30,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         VideoWall = new DisplayDeviceViewModel("wall", "LED 電視牆", ShowAlert, ShowInfo, ClearAlertForSource);
         Matrix = new MatrixViewModel("matrix", "訊號矩陣 (Extron DXP)", ShowAlert, ClearAlertForSource);
         Audio = new AudioDspViewModel("audio", "音訊處理器 (Biamp Tesira)", ShowAlert, ClearAlertForSource);
+        _logPipeline = new ProtocolLogPipeline(FlushLogBatchAsync, capacity: 500, maxBatchSize: 50, flushIntervalMs: 50);
     }
 
     public DisplayDeviceViewModel Projector { get; }
@@ -201,9 +204,18 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void OnFrameLogged(ProtocolLogEntry entry)
     {
-        _ = RunOnUiAsync(() =>
+        _logPipeline.Enqueue(entry);
+    }
+
+    private Task FlushLogBatchAsync(IReadOnlyList<ProtocolLogEntry> batch)
+    {
+        return RunOnUiAsync(() =>
         {
-            ProtocolLogs.Insert(0, entry);
+            foreach (var entry in batch)
+            {
+                ProtocolLogs.Insert(0, entry);
+            }
+
             while (ProtocolLogs.Count > MaxLogEntries)
             {
                 ProtocolLogs.RemoveAt(ProtocolLogs.Count - 1);
@@ -228,27 +240,20 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             item.IsRunning = ReferenceEquals(item, scenario);
         }
 
-        var failedDevices = new List<string>();
-
         try
         {
-            foreach (var step in scenario.Steps.OrderBy(s => s.Order))
-            {
-                var ok = await DispatchStepAsync(step);
-                if (!ok && !failedDevices.Contains(step.DeviceCode, StringComparer.OrdinalIgnoreCase))
-                {
-                    failedDevices.Add(step.DeviceCode);
-                }
-            }
+            var report = await ScenarioMacroExecutor.ExecuteAsync(
+                scenario.Steps,
+                (step, _) => DispatchStepOnUiAsync(step));
 
-            if (failedDevices.Count == 0)
+            if (report.AllSucceeded)
             {
                 scenario.IsActive = true;
-                ShowInfo($"情境「{scenario.Name}」執行完成，所有設備 ACK 同步成功。");
+                ShowInfo($"情境「{scenario.Name}」執行完成（跨設備並行，耗時 {report.ElapsedMs} ms）。");
             }
             else
             {
-                ShowAlert($"情境「{scenario.Name}」部分成功；失敗設備：{string.Join(", ", failedDevices)}");
+                ShowAlert($"情境「{scenario.Name}」部分成功（耗時 {report.ElapsedMs} ms）；失敗設備：{string.Join(", ", report.FailedDevices)}");
             }
         }
         finally
@@ -257,6 +262,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             IsExecutingScenario = false;
         }
     }
+
+    private Task<bool> DispatchStepOnUiAsync(MacroStepDto step) =>
+        RunOnUiAsync(() => DispatchStepAsync(step));
 
     private Task<bool> DispatchStepAsync(MacroStepDto step) =>
         step.DeviceCode.ToLowerInvariant() switch
@@ -513,6 +521,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             _ => deviceCode
         };
 
+    private static Task<T> RunOnUiAsync<T>(Func<Task<T>> action)
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
+        {
+            return action();
+        }
+
+        return dispatcher.InvokeAsync(action).Task.Unwrap();
+    }
+
     private static Task RunOnUiAsync(Func<Task> action)
     {
         var dispatcher = Application.Current?.Dispatcher;
@@ -542,5 +561,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _infoAutoHideCts?.Cancel();
         _infoAutoHideCts?.Dispose();
         await DisposeClientsAsync();
+        await _logPipeline.DisposeAsync();
     }
 }
